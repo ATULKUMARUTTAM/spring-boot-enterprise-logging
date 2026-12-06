@@ -1,0 +1,26 @@
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+local.file_match "spring_boot_files" {
+  path_targets = [
+    {
+      __path__ = "/var/log/spring-logging/enterprise-logging.log",
+      job      = "spring-boot",
+      app      = "enterprise-logging",
+      env      = "local",
+    },
+  ]
+}
+
+loki.source.file "spring_boot" {
+  targets    = local.file_match.spring_boot_files.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
